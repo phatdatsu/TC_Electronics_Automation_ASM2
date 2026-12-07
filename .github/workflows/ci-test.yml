@@ -1,0 +1,56 @@
+name: TC Electronics CI - Smoke & Report Artifacts
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      test_group:
+        description: 'Chon pham vi chay kiem thu (smoke hoac all)'
+        required: true
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - all
+
+jobs:
+  run-automation-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout ma nguon tu GitHub
+        uses: actions/checkout@v4
+
+      - name: 2. Thiet lap JDK 17 & Cache Maven
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: 3. Cai dat trinh duyet Google Chrome cho Selenium Headless
+        uses: browser-actions/setup-chrome@v1
+
+      - name: 4. Thuc thi TestNG theo nhom duoc chon (smoke hoac all)
+        run: |
+          SELECTED_GROUP="${{ github.event.inputs.test_group || 'smoke' }}"
+          echo "=== Dang chay kiem thu voi che do: $SELECTED_GROUP ==="
+          if [ "$SELECTED_GROUP" = "smoke" ]; then
+            mvn clean test -Dgroups=smoke -DsuiteXmlFile=testng.xml
+          else
+            mvn clean test -DsuiteXmlFile=testng.xml
+          fi
+
+      - name: 5. Upload TestNG Report & Extent Report len GitHub Actions Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ github.event.inputs.test_group || 'smoke' }}
+          path: |
+            target/surefire-reports/
+            target/extent-reports/
+          retention-days: 7
+          if-no-files-found: warn

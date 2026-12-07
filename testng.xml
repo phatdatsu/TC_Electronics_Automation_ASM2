@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="TC_Electronics_Full_Suite" verbose="1">
+    <test name="All_Test_Flows">
+        <classes>
+            <class name="poly.edu.test.SmokeFlowTest"/>
+        </classes>
+    </test>
+</suite>
